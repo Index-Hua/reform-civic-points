@@ -1,24 +1,31 @@
 {
-  "schema": 2,
-  "id": "reform-civic-points",
-  "name": "Reform civic points (live)",
-  "version": "1.0.0",
-  "author": "Index-Hua",
-  "homepage": "https://github.com/Index-Hua/reform-civic-points",
-  "description": "Makes the Reform Government window recompute the civic-points limit the instant a civic is picked or unpicked, so the remaining points and the game's own validation both follow the pending selection instead of waiting for the reform to be confirmed. Works by rewriting the country's civic-points modifier cache from the pending civic list (unit: points x100000, base is added by the game's own getter).",
-  "dll": "reform_civic_points.dll",
-  "game": { "exe_timestamps": ["0x6B07CC2B"] },
-  "load": { "wait": "window", "delay_ms": 2000 },
-  "update": {
-    "github": "Index-Hua/reform-civic-points",
-    "asset": "reform-civic-points-*.zip"
-  },
-  "config": [
-    {
-      "file": "reform_civic_points.ini",
-      "default": "defaults/reform_civic_points.ini",
-      "title": "Reform civic points",
-      "substitute": true
-    }
-  ]
+    "schema":  2,
+    "id":  "reform-civic-points",
+    "name":  "Reform civic points (live)",
+    "version":  "1.0.1",
+    "author":  "Index-Hua",
+    "homepage":  "https://github.com/Index-Hua/reform-civic-points",
+    "description":  "Recomputes the civic-points limit in the Reform Government window the moment a civic is picked or unpicked, so the remaining points and the game\u0027s own validation follow the pending selection instead of waiting for the reform to be confirmed. Rewrites the country\u0027s civic-points cache from the pending civic list; the base is added by the game\u0027s own getter.",
+    "dll":  "reform_civic_points.dll",
+    "game":  {
+                 "exe_timestamps":  [
+                                        "0x6B07CC2B"
+                                    ]
+             },
+    "load":  {
+                 "wait":  "window",
+                 "delay_ms":  2000
+             },
+    "update":  {
+                   "asset":  "reform-civic-points-*.zip",
+                   "github":  "Index-Hua/reform-civic-points"
+               },
+    "config":  [
+                   {
+                       "title":  "Reform civic points",
+                       "default":  "defaults/reform_civic_points.ini",
+                       "file":  "reform_civic_points.ini",
+                       "substitute":  true
+                   }
+               ]
 }
