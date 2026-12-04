@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "id": "reform-civic-points",
+  "name": "Reform civic points (live)",
+  "version": "1.0.0",
+  "author": "Index-Hua",
+  "homepage": "https://github.com/Index-Hua/reform-civic-points",
+  "description": "Makes the Reform Government window recompute the civic-points limit the instant a civic is picked or unpicked, so the remaining points and the game's own validation both follow the pending selection instead of waiting for the reform to be confirmed. Works by rewriting the country's civic-points modifier cache from the pending civic list (unit: points x100000, base is added by the game's own getter).",
+  "dll": "reform_civic_points.dll",
+  "game": { "exe_timestamps": ["0x6B07CC2B"] },
+  "load": { "wait": "window", "delay_ms": 2000 },
+  "update": {
+    "github": "Index-Hua/reform-civic-points",
+    "asset": "reform-civic-points-*.zip"
+  },
+  "config": [
+    {
+      "file": "reform_civic_points.ini",
+      "default": "defaults/reform_civic_points.ini",
+      "title": "Reform civic points",
+      "substitute": true
+    }
+  ]
+}
