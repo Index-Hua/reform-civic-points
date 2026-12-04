@@ -17,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # release 事件默认 checkout 那个 tag（游离 HEAD），push 会报
+          # "fatal: You are not currently on a branch"。必须钉死分支。
+          ref: main
+          fetch-depth: 0
 
       - name: Generate plugins.jsonl from latest release
         env:
