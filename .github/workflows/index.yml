@@ -1,0 +1,108 @@
+name: build plugin index
+
+# 让本仓库的 plugins.jsonl 永远等于「最新 Release」，这样加了本索引的启动器
+# 不需要人工干预就能拿到新版本。
+on:
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: '17 * * * *'      # 每小时
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate plugins.jsonl from latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, hashlib, io, zipfile, urllib.request
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          api = f"https://api.github.com/repos/{repo}"
+
+          def get(url, raw=False):
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "index-bot",
+              })
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return r.read() if raw else json.load(r)
+
+          rel = get(f"{api}/releases/latest")
+          tag = rel["tag_name"]
+          asset = next((a for a in rel["assets"] if a["name"].endswith(".zip")
+                        and "sha256" not in a["name"].lower()), None)
+          if asset is None:
+              raise SystemExit(f"no plugin zip in release {tag}")
+
+          blob = get(asset["browser_download_url"], raw=True)
+          sha = hashlib.sha256(blob).hexdigest()
+
+          # 清单必须在 zip 根（GitHub 会自动给 Release 的 zip 包套一层目录时也能找）
+          manifest = None
+          with zipfile.ZipFile(io.BytesIO(blob)) as z:
+              for n in z.namelist():
+                  if n.rstrip("/").endswith("stl-plugin.json"):
+                      if n.count("/") <= 1:
+                          manifest = json.loads(z.read(n).decode("utf-8-sig"))
+                          break
+          if manifest is None:
+              raise SystemExit("stl-plugin.json not found in zip")
+
+          # 保留手工维护的额外字段（若有）
+          prev = {}
+          try:
+              with open("plugins.jsonl", encoding="utf-8") as f:
+                  for line in f:
+                      line = line.strip()
+                      if line:
+                          o = json.loads(line)
+                          if o.get("id") == manifest["id"]:
+                              prev = o
+          except FileNotFoundError:
+              pass
+
+          entry = {
+              "id": manifest["id"],
+              "name": manifest.get("name", manifest["id"]),
+              "author": manifest.get("author", ""),
+              "description": manifest.get("description", ""),
+              "version": manifest["version"],
+              "download": asset["browser_download_url"],
+              "sha256": sha,
+              "repository": f"https://github.com/{repo}",
+              "game_builds": manifest.get("game", {}).get("exe_timestamps", []),
+              "tags": prev.get("tags", []),
+              "license": manifest.get("license", "MIT"),
+              "updated": rel["published_at"][:10],
+          }
+          entry = {k: v for k, v in entry.items() if v not in ("", [], None)}
+
+          with open("plugins.jsonl", "w", encoding="utf-8", newline="\n") as f:
+              f.write(json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + "\n")
+          print("wrote", entry["id"], entry["version"], sha)
+          PY
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "plugin-index-bot"
+          git config user.email "actions@github.com"
+          if git diff --quiet -- plugins.jsonl; then
+            echo "index already up to date"
+          else
+            git add plugins.jsonl
+            git commit -m "index: follow latest release $(git describe --always)"
+            git push
+          fi
