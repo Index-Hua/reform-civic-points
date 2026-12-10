@@ -1,31 +1,34 @@
 {
-    "schema":  2,
-    "id":  "reform-civic-points",
-    "name":  "Reform civic points (live)",
-    "version":  "1.0.1",
-    "author":  "Index-Hua",
-    "homepage":  "https://github.com/Index-Hua/reform-civic-points",
-    "description":  "Recomputes the civic-points limit in the Reform Government window the moment a civic is picked or unpicked, so the remaining points and the game\u0027s own validation follow the pending selection instead of waiting for the reform to be confirmed. Rewrites the country\u0027s civic-points cache from the pending civic list; the base is added by the game\u0027s own getter.",
-    "dll":  "reform_civic_points.dll",
-    "game":  {
-                 "exe_timestamps":  [
-                                        "0x6B07CC2B"
-                                    ]
-             },
-    "load":  {
-                 "wait":  "window",
-                 "delay_ms":  2000
-             },
-    "update":  {
-                   "asset":  "reform-civic-points-*.zip",
-                   "github":  "Index-Hua/reform-civic-points"
-               },
-    "config":  [
-                   {
-                       "title":  "Reform civic points",
-                       "default":  "defaults/reform_civic_points.ini",
-                       "file":  "reform_civic_points.ini",
-                       "substitute":  true
-                   }
-               ]
+  "schema": 2,
+  "id": "reform-civic-points",
+  "name": "Reform civic points (live)",
+  "version": "1.0.15",
+  "author": "Index-Hua",
+  "homepage": "https://github.com/Index-Hua/reform-civic-points",
+  "description": "Recomputes the civic-points limit in the Reform Government window the moment a civic is picked or unpicked. Hooks the engine's civic-points getter (0x7EE990) and returns the recomputed value; no cache writes and no patching of game data. Removed all hardware-breakpoint diagnostics that could freeze the game. · 1.0.15：国策点数表改为按游戏真实加载顺序（文件名优先、同名按加载顺序、只算启用的 mod），并去掉显示 10 秒回落",
+  "dll": "reform_civic_points.dll",
+  "game": {
+    "exe_timestamps": [
+      "0x6B07CC2B",
+      "0x6B12A621",
+      "0x6AF6BDEC"
+    ]
+  },
+  "load": {
+    "wait": "window",
+    "delay_ms": 2000
+  },
+  "update": {
+    "asset": "reform-civic-points-*.zip",
+    "github": "Index-Hua/reform-civic-points"
+  },
+  "config": [
+    {
+      "title": "Reform civic points",
+      "default": "defaults/reform_civic_points.ini",
+      "file": "reform_civic_points.ini",
+      "substitute": true
+    }
+  ],
+  "license": "MIT"
 }
